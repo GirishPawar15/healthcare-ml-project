@@ -23,13 +23,17 @@ php/
 *.zip
 **/*.zip
 
-# Uploaded scan & report files (keep directories intact via .gitkeep)
+# Uploaded scan & report files (keep directories and sample preview scans intact)
 uploads/scans/*
 !uploads/scans/.gitkeep
+!uploads/scans/scan_009ea33238bf4dbb958a50a8a8280176.jpeg
+!uploads/scans/sample*
 uploads/reports/*
 !uploads/reports/.gitkeep
 **/uploads/scans/*
 !**/uploads/scans/.gitkeep
+!**/uploads/scans/scan_009ea33238bf4dbb958a50a8a8280176.jpeg
+!**/uploads/scans/sample*
 **/uploads/reports/*
 !**/uploads/reports/.gitkeep
 

@@ -28,15 +28,23 @@ function initializeTooltips() {
 }
 
 function getBaseUrl() {
+    let base = '';
     if (typeof window.BASE_URL === 'string' && window.BASE_URL.trim() !== '') {
-        return window.BASE_URL.replace(/\/+$/, '');
+        base = window.BASE_URL.replace(/\/+$/, '');
+    } else {
+        const path = window.location.pathname;
+        const match = path.match(/^(.*?\/healthcare_platform)/i);
+        if (match) {
+            base = window.location.origin + match[1];
+        } else {
+            base = window.location.origin;
+        }
     }
-    const path = window.location.pathname;
-    const match = path.match(/^(.*?\/healthcare_platform)/i);
-    if (match) {
-        return window.location.origin + match[1];
+    // Prevent mixed content when accessing page over HTTPS
+    if (window.location.protocol === 'https:' && base.startsWith('http://')) {
+        base = base.replace(/^http:\/\//i, 'https://');
     }
-    return window.location.origin;
+    return base;
 }
 
 // ==========================================================================

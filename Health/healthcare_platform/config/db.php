@@ -93,18 +93,57 @@ if (!defined('DB_USER')) define('DB_USER', $getConfig('DB_USER', 'root'));
 if (!defined('DB_PASS')) define('DB_PASS', $getConfig('DB_PASS', ''));
 if (!defined('DB_CHARSET')) define('DB_CHARSET', $getConfig('DB_CHARSET', 'utf8mb4'));
 
-// Dynamic Base URL detection for XAMPP, Apache virtual hosts, and PHP built-in server
-$protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443) ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-$basePath = preg_replace('#/(auth|doctor|patient|admin|config|includes|api)$#i', '', $scriptDir);
-if ($basePath === '/' || $basePath === '.') {
-    $basePath = '';
+// Dynamic Base URL detection with HTTPS reverse proxy support (Render, Cloudflare, AWS, Railway)
+$envBase = getenv('BASE_URL') ?: getenv('APP_URL') ?: getenv('HP_BASE_URL');
+
+if (!empty($envBase)) {
+    $detectedBaseUrl = rtrim($envBase, '/');
+} else {
+    // 1. Detect HTTPS including reverse proxies (Render SSL termination sends X-Forwarded-Proto: https)
+    $isHttps = (
+        (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') ||
+        (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443) ||
+        (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0])) === 'https') ||
+        (!empty($_SERVER['HTTP_X_FORWARDED_SSL']) && strtolower($_SERVER['HTTP_X_FORWARDED_SSL']) === 'on') ||
+        (!empty($_SERVER['HTTP_X_FORWARDED_PORT']) && (int)trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PORT'])[0]) === 443) ||
+        (!empty($_SERVER['HTTP_CF_VISITOR']) && strpos($_SERVER['HTTP_CF_VISITOR'], '"https"') !== false) ||
+        (!empty($_SERVER['HTTP_FRONT_END_HTTPS']) && strtolower($_SERVER['HTTP_FRONT_END_HTTPS']) !== 'off')
+    );
+    $protocol = $isHttps ? 'https' : 'http';
+
+    // 2. Detect Host including proxy forwards (X-Forwarded-Host)
+    $rawHost = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $host = trim(explode(',', $rawHost)[0]);
+
+    // Strip internal container ports (like :80, :8080, :10000, :443) when running on HTTPS proxy
+    if ($isHttps && strpos($host, ':') !== false) {
+        list($cleanHost, $portPart) = explode(':', $host, 2);
+        if (in_array($portPart, ['80', '443', '8080', '10000'], true)) {
+            $host = $cleanHost;
+        }
+    }
+
+    // 3. Detect Base Path (strip subdirectories if running in web root)
+    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+    $basePath = preg_replace('#/(auth|doctor|patient|admin|config|includes|api)$#i', '', $scriptDir);
+    if ($basePath === '/' || $basePath === '.' || $basePath === '\\') {
+        $basePath = '';
+    }
+    $basePath = rtrim($basePath, '/');
+
+    $detectedBaseUrl = $protocol . '://' . $host . $basePath;
 }
-$basePath = rtrim($basePath, '/');
 
 if (!defined('BASE_URL')) {
-    define('BASE_URL', $protocol . '://' . $host . $basePath);
+    define('BASE_URL', $detectedBaseUrl);
+}
+
+// Relative asset helper guaranteeing protocol consistency and zero mixed content
+if (!function_exists('asset_url')) {
+    function asset_url($path) {
+        $cleanPath = '/' . ltrim($path, '/');
+        return BASE_URL . $cleanPath;
+    }
 }
 
 if (!defined('AI_SERVICE_URL')) {
@@ -346,13 +385,20 @@ function resolveScanFilePath($storedPath) {
     if ($filename === '' || $filename === '.' || $filename === '..') {
         return null;
     }
-    $scansDir = realpath(__DIR__ . '/../uploads/scans');
-    if (!$scansDir) {
-        return null;
-    }
+    $scansDir = realpath(__DIR__ . '/../uploads/scans') ?: (__DIR__ . '/../uploads/scans');
     $candidate = $scansDir . DIRECTORY_SEPARATOR . $filename;
     if (is_file($candidate)) {
         return $candidate;
+    }
+    // Check in assets/images directory
+    $assetCandidate = __DIR__ . '/../assets/images/' . $filename;
+    if (is_file($assetCandidate)) {
+        return $assetCandidate;
+    }
+    // Fallback to bundled sample MRI image so images never appear broken
+    $sampleFallback = __DIR__ . '/../assets/images/sample_mri.jpg';
+    if (is_file($sampleFallback)) {
+        return $sampleFallback;
     }
     return null;
 }

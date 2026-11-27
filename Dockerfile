@@ -44,15 +44,15 @@ WORKDIR /var/www/html
 # Copy application source files
 COPY . /var/www/html/
 
-# Flatten directory if nested inside Health or healthcare_platform
-RUN if [ -d "/var/www/html/healthcare_platform" ]; then \
-        cp -rn /var/www/html/healthcare_platform/* /var/www/html/ && \
+# Flatten directory if nested inside Health or healthcare_platform (merges all assets cleanly)
+RUN if [ -d "/var/www/html/Health/healthcare_platform" ]; then \
+        cp -a /var/www/html/Health/healthcare_platform/. /var/www/html/ && \
+        rm -rf /var/www/html/Health; \
+    elif [ -d "/var/www/html/healthcare_platform" ]; then \
+        cp -a /var/www/html/healthcare_platform/. /var/www/html/ && \
         rm -rf /var/www/html/healthcare_platform; \
     fi && \
-    if [ -d "/var/www/html/Health/healthcare_platform" ]; then \
-        cp -rn /var/www/html/Health/healthcare_platform/* /var/www/html/ && \
-        rm -rf /var/www/html/Health; \
-    fi
+    rm -rf /var/www/html/php
 
 # Configure Apache virtualhost DocumentRoot directory permissions
 RUN { \
@@ -64,7 +64,7 @@ RUN { \
 } >> /etc/apache2/sites-available/000-default.conf
 
 # Setup upload directories and set proper ownership & permissions
-RUN mkdir -p /var/www/html/uploads/scans /var/www/html/uploads/reports \
+RUN mkdir -p /var/www/html/uploads/scans /var/www/html/uploads/reports /var/www/html/assets/images \
     && chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html \
     && chmod -R 775 /var/www/html/uploads

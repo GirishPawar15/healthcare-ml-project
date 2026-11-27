@@ -6,7 +6,7 @@
     <title>Manage Users - Intelligent Healthcare Platform</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="/healthcare_platform/assets/css/custom.css">
+    <link rel="stylesheet" href="assets/css/custom.css">
 </head>
 <body class="bg-light">
     <!-- Top Navigation Bar -->
@@ -21,7 +21,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="/healthcare_platform/admin/dashboard.php"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+                        <a class="nav-link" href="admin/dashboard.php"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link active" href="#"><i class="bi bi-people me-1"></i>Manage Users</a>
@@ -31,7 +31,7 @@
                     <span class="text-white me-3">
                         <i class="bi bi-shield-lock me-1"></i><?php echo htmlspecialchars($admin_name); ?>
                     </span>
-                    <a href="/healthcare_platform/auth/logout.php" class="btn btn-outline-light btn-sm">
+                    <a href="auth/logout.php" class="btn btn-outline-light btn-sm">
                         <i class="bi bi-box-arrow-right me-1"></i>Logout
                     </a>
                 </div>
@@ -229,7 +229,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/healthcare_platform/assets/js/main.js"></script>
+    <script src="assets/js/main.js"></script>
     <script>
         function toggleUserFields() {
             const role = document.querySelector('[name="role"]').value;
@@ -253,7 +253,7 @@
             const formData = new FormData(form);
             
             try {
-                const response = await fetch('/healthcare_platform/admin/manage_users.php', {
+                const response = await fetch('admin/manage_users.php', {
                     method: 'POST',
                     body: formData
                 });

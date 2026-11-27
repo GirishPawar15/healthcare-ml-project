@@ -80,7 +80,8 @@ $curLang = getCurrentLang();
                                 <span class="badge bg-secondary bg-opacity-50 fw-normal">DICOM / JPEG</span>
                             </div>
                             <div class="p-3 text-center">
-                                <img src="<?php echo BASE_URL; ?>/uploads/scans/scan_009ea33238bf4dbb958a50a8a8280176.jpeg"
+                                <img src="<?php echo BASE_URL; ?>/assets/images/sample_mri.jpg"
+                                     onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/uploads/scans/scan_009ea33238bf4dbb958a50a8a8280176.jpeg';"
                                      alt="<?php echo e_t('landing_preview_scan'); ?>"
                                      class="img-fluid rounded"
                                      style="max-height: 200px; object-fit: contain;">
