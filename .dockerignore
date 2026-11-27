@@ -1,0 +1,44 @@
+.git
+.gitignore
+.dockerignore
+Dockerfile*
+
+# Local Windows portable PHP runtime
+php/
+**/php/
+
+# Local Python virtual environments & bytecode
+venv/
+.venv/
+**/venv/
+**/.venv/
+**/env/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Local credentials override
+config.local.php
+**/config.local.php
+
+# Large archives and temporary zips
+*.zip
+**/*.zip
+
+# Windows scripts and binaries
+*.bat
+**/*.bat
+*.exe
+**/*.exe
+*.dll
+
+# IDE and OS files
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+.DS_Store
+Thumbs.db
+*.log
+**/*.log

@@ -1,0 +1,53 @@
+# Local Environment Overrides (contains local database credentials)
+config.local.php
+config/config.local.php
+**/config/config.local.php
+
+# Python Virtual Environments & Bytecode
+venv/
+.venv/
+**/venv/
+**/.venv/
+env/
+**/env/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Windows Portable PHP Runtime
+php/
+**/php/
+
+# Large Archive Files
+*.zip
+**/*.zip
+
+# Uploaded scan & report files (keep directories intact via .gitkeep)
+uploads/scans/*
+!uploads/scans/.gitkeep
+uploads/reports/*
+!uploads/reports/.gitkeep
+**/uploads/scans/*
+!**/uploads/scans/.gitkeep
+**/uploads/reports/*
+!**/uploads/reports/.gitkeep
+
+# IDE and Editor configs
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+*.swp
+*.swo
+
+# OS Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & temp files
+*.log
+**/*.log
+tmp/
+temp/
